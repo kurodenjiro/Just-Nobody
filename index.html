@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just Nobody // HUD</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Space Mono', monospace;
+            background: #ffffff;
+            color: #000000;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app {
+            max-width: 460px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background: #ffffff;
+            border-left: 3px solid #000000;
+            border-right: 3px solid #000000;
+        }
+
+        /* Grid overlay */
+        .app::before {
+            display: none;
+        }
+
+        /* Header HUD */
+        .hud-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #000000;
+            position: relative;
+            background: #ffffff;
+        }
+
+        .hud-header::before,
+        .hud-header::after {
+            display: none;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #000000;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #000000;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #000000;
+            border-radius: 0;
+            animation: none;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Balance HUD Display */
+        .hud-balance {
+            padding: 30px 20px;
+            position: relative;
+            border-bottom: 3px solid #000000;
+            background: #f8f8f8;
+        }
+
+        .hud-frame {
+            display: none;
+        }
+
+        .hud-frame.tl,
+        .hud-frame.tr,
+        .hud-frame.bl,
+        .hud-frame.br {
+            display: none;
+        }
+
+        .balance-with-profile {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            padding: 20px 0;
+        }
+
+        .mini-avatar {
+            width: 90px;
+            height: 90px;
+            border: 3px solid #000000;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .mini-avatar::before,
+        .mini-avatar::after {
+            display: none;
+        }
+
+        .mini-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .balance-info {
+            text-align: left;
+        }
+
+        .profile-username {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #000000;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .balance-wrapper {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .balance-label {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #666666;
+            margin-bottom: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .balance-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .balance-meta {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 11px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #666666;
+        }
+
+        .meta-item.up {
+            color: #000000;
+        }
+
+        .meta-item.down {
+            color: #666666;
+        }
+
+        /* Navigation */
+        .hud-nav {
+            display: flex;
+            border-bottom: 3px solid #000000;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 14px 0;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #999999;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .nav-btn:hover {
+            color: #000000;
+            background: #f0f0f0;
+        }
+
+        .nav-btn.active {
+            color: #000000;
+            border-bottom-color: #000000;
+            background: #f8f8f8;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px 16px;
+            background: #ffffff;
+            border: 3px solid #000000;
+            color: #000000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 4px 4px 0 #000000;
+        }
+
+        .action-btn:hover {
+            background: #000000;
+            color: #ffffff;
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #000000;
+        }
+
+        .action-btn .action-icon {
+            font-size: 24px;
+        }
+
+        .action-btn.send {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .action-btn.send:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .action-btn.deposit {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .action-btn.deposit:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        /* AI Chat */
+        .ai-chat-container {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            scroll-behavior: smooth;
+        }
+
+        .ai-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+
+        .ai-msg {
+            margin-bottom: 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .ai-msg.user {
+            flex-direction: row-reverse;
+        }
+
+        .ai-avatar {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            background: #f8f8f8;
+        }
+
+        .ai-msg.user .ai-avatar {
+            border-color: #000000;
+        }
+
+        .ai-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            background: #f8f8f8;
+            border: 2px solid #000000;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #000000;
+        }
+
+        .ai-msg.user .ai-bubble {
+            background: #000000;
+            border-color: #000000;
+            color: #ffffff;
+        }
+
+        .ai-bubble code {
+            background: #e8e8e8;
+            padding: 2px 6px;
+            font-family: 'Space Mono', monospace;
+            color: #000000;
+            border: 1px solid #cccccc;
+        }
+
+        .ai-msg.user .ai-bubble code {
+            background: #333333;
+            border-color: #555555;
+            color: #ffffff;
+        }
+
+        .ai-typing {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .ai-typing span {
+            width: 6px;
+            height: 6px;
+            background: #000000;
+            border-radius: 50%;
+            animation: blink 1.4s infinite;
+        }
+
+        .ai-typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .ai-typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            60%,
+            100% {
+                opacity: 0.3;
+            }
+
+            30% {
+                opacity: 1;
+            }
+        }
+
+        .ai-quick-cmds {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .ai-cmd {
+            padding: 8px 12px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .ai-cmd:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .ai-input-area {
+            display: flex;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 2px solid #000000;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+        }
+
+        .ai-input:focus {
+            outline: none;
+            background: #f8f8f8;
+        }
+
+        .ai-input::placeholder {
+            color: #999999;
+        }
+
+        .ai-send {
+            width: 50px;
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .ai-send:hover {
+            background: #333333;
+        }
+
+        /* Agent Card Expansion */
+        .agent-card-body {
+            border-top: 2px solid #000000;
+            margin-top: 12px;
+            padding-top: 12px;
+        }
+
+        .agent-cmd-log {
+            background: #ffffff;
+            border: 2px solid #000000;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            min-height: 80px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            color: #000000;
+        }
+
+        .agent-cmd-entry {
+            margin-bottom: 6px;
+            border-bottom: 1px dashed #cccccc;
+            padding-bottom: 4px;
+        }
+
+        /* Neural Sub-Nav */
+        .ai-subnav {
+            display: flex;
+            border-bottom: 2px solid #000000;
+            margin-bottom: 20px;
+            background: #ffffff;
+        }
+
+        .ai-subnav-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            color: #999999;
+            border-bottom: 3px solid transparent;
+        }
+
+        .ai-subnav-btn:hover {
+            color: #000000;
+            background: #f8f8f8;
+        }
+
+        .ai-subnav-btn.active {
+            color: #000000;
+            border-bottom: 3px solid #000000;
+            background: #f0f0f0;
+        }
+
+        /* Agent Creator */
+        .agent-form-group {
+            margin-bottom: 16px;
+        }
+
+        .agent-label {
+            display: block;
+            margin-bottom: 6px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .agent-input,
+        .agent-textarea {
+            width: 100%;
+            padding: 12px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            color: #000000;
+        }
+
+        .agent-textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .agent-checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .agent-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .agent-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #000000;
+            appearance: none;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .agent-checkbox:checked {
+            background: #000000;
+        }
+
+        .agent-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #ffffff;
+            font-size: 12px;
+            top: -2px;
+            left: 1px;
+        }
+
+        /* MCP Setup */
+        .mcp-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: #f8f8f8;
+            border: 2px solid #000000;
+            margin-bottom: 20px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+        }
+
+        .mcp-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ccc;
+            border: 1px solid #000000;
+        }
+
+        .mcp-dot.connected {
+            background: #000000;
+        }
+
+        .mcp-tool-list {
+            margin-top: 20px;
+        }
+
+        /* Agent List Items */
+        .agent-list-item {
+            background: #ffffff;
+            border: 2px solid #000000;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .agent-status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1px solid #000000;
+        }
+
+        .agent-status-dot.active {
+            background: #000000;
+        }
+
+        .agent-name-display {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .agent-role-display {
+            font-size: 10px;
+            color: #666666;
+            margin-top: 2px;
+        }
+
+        .agent-toggle-btn {
+            background: transparent;
+            border: 2px solid #000000;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .agent-toggle-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .new-agent-btn {
+            width: 100%;
+            padding: 14px;
+            border: 2px dashed #999999;
+            background: transparent;
+            color: #666666;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+
+
+        .new-agent-btn:hover {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        /* Agent Chat Overlay */
+        .agent-chat-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            z-index: 10;
+            display: flex;
+            /* Hidden by default via inline style or class toggle */
+            flex-direction: column;
+        }
+
+        .agent-chat-header {
+            padding: 14px 16px;
+            border-bottom: 2px solid #000000;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #ffffff;
+        }
+
+        .agent-chat-back-btn {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .agent-chat-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .mcp-tool-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border: 2px solid #000000;
+            margin-bottom: 8px;
+            background: #ffffff;
+        }
+
+        .mcp-tool-name {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mcp-tool-status {
+            font-size: 10px;
+            padding: 4px 8px;
+            background: #000000;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .ai-view {
+            display: none;
+        }
+
+        .ai-view.active {
+            display: block;
+        }
+
+        /* Contacts */
+        .contact-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            margin-bottom: 10px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .contact-card:hover {
+            background: #f8f8f8;
+            transform: translateX(4px);
+        }
+
+        .contact-avatar {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #000000;
+            flex-shrink: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .contact-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .contact-avatar::before,
+        .contact-avatar::after {
+            display: none;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .contact-addr {
+            font-size: 10px;
+            color: #666666;
+        }
+
+        .contact-action {
+            padding: 8px 14px;
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .contact-action:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .add-contact-btn {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 2px dashed #999999;
+            color: #666666;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .add-contact-btn:hover {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        /* Feed */
+        .feed-item {
+            padding: 16px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .feed-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #000000;
+        }
+
+        .feed-item.insight::before,
+        .feed-item.alert::before,
+        .feed-item.social::before,
+        .feed-item.ai::before {
+            background: #000000;
+        }
+
+        .feed-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            background: #f8f8f8;
+        }
+
+        .feed-item.insight .feed-icon,
+        .feed-item.alert .feed-icon,
+        .feed-item.social .feed-icon,
+        .feed-item.ai .feed-icon {
+            border-color: #000000;
+        }
+
+        .feed-meta {
+            flex: 1;
+        }
+
+        .feed-type {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+            color: #000000;
+        }
+
+        .feed-item.insight .feed-type,
+        .feed-item.alert .feed-type,
+        .feed-item.social .feed-type,
+        .feed-item.ai .feed-type {
+            color: #000000;
+        }
+
+        .feed-time {
+            font-size: 9px;
+            color: #666666;
+        }
+
+        .feed-content {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333333;
+            white-space: pre-wrap;
+        }
+
+        /* AI Markdown Syntax */
+        .ai-intent-btn {
+            background: #000000;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            margin: 8px 0;
+            display: inline-block;
+            font-size: 12px;
+            border: 1px solid #000000;
+            transition: 0.2s;
+        }
+
+        .ai-intent-btn:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .ai-call-box {
+            border-left: 3px solid #000000;
+            padding-left: 10px;
+            margin: 8px 0;
+            background: #f4f4f4;
+            padding: 8px;
+            font-size: 12px;
+        }
+
+        .ai-call-header {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .ai-mcp-link,
+        .ai-var-def {
+            border: 1px solid #cccccc;
+            padding: 2px 5px;
+            font-size: 10px;
+            border-radius: 2px;
+            margin-right: 4px;
+            background: #fff;
+            color: #666;
+        }
+
+        .ai-block-hidden {
+            display: none;
+        }
+
+        .feed-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            color: #000000;
+            font-family: 'Space Mono', monospace;
+            border: 1px solid #cccccc;
+        }
+
+        .feed-action {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .feed-btn {
+            padding: 8px 14px;
+            background: transparent;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .feed-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .feed-btn.primary {
+            background: #000000;
+            border-color: #000000;
+            color: #ffffff;
+        }
+
+        .feed-btn.primary:hover {
+            background: #333333;
+        }
+
+        /* Compose Stream Post */
+        .stream-compose {
+            background: #f8f8f8;
+            border: 2px solid #000000;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stream-compose-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stream-compose-avatar {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #000000;
+            overflow: hidden;
+        }
+
+        .stream-compose-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .stream-compose-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            color: #666666;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .stream-compose-input {
+            width: 100%;
+            min-height: 60px;
+            padding: 12px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            resize: none;
+            margin-bottom: 12px;
+        }
+
+        .stream-compose-input:focus {
+            outline: none;
+            background: #f8f8f8;
+        }
+
+        .stream-compose-input::placeholder {
+            color: #999999;
+        }
+
+        .stream-compose-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stream-attach-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .stream-attach-btn {
+            width: 32px;
+            height: 32px;
+            background: transparent;
+            border: 2px solid #000000;
+            color: #000000;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stream-attach-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .composer-helpers {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .helper-btn {
+            background: #eee;
+            border: 1px solid #000;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-family: 'Space Mono', monospace;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .helper-btn:hover {
+            background: #000;
+            color: #fff;
+        }
+
+        .stream-broadcast-btn {
+            padding: 10px 20px;
+            background: #000000;
+            border: none;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .stream-broadcast-btn:hover {
+            background: #333333;
+        }
+
+        /* Runner Post in Stream */
+        .feed-item.runner {
+            border-left: 4px solid #000000;
+        }
+
+        .runner-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .runner-avatar {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #000000;
+            overflow: hidden;
+        }
+
+        .runner-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .runner-info {
+            flex: 1;
+        }
+
+        .runner-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .runner-time {
+            font-size: 9px;
+            color: #666666;
+        }
+
+        /* Intent Confirmation Modal */
+        .intent-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .intent-modal.show {
+            display: flex;
+        }
+
+        .intent-content {
+            max-width: 380px;
+            width: 100%;
+            margin: 20px;
+            background: #ffffff;
+            border: 3px solid #000000;
+            position: relative;
+            box-shadow: 8px 8px 0 #000000;
+        }
+
+        .intent-content::before,
+        .intent-content::after {
+            display: none;
+        }
+
+        .intent-header {
+            padding: 16px 20px;
+            border-bottom: 2px solid #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .intent-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .intent-close {
+            background: transparent;
+            border: none;
+            color: #000000;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .intent-body {
+            padding: 20px;
+        }
+
+        .intent-type {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .intent-type-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .intent-type-label {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #000000;
+            letter-spacing: 1px;
+        }
+
+        .intent-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f8f8f8;
+            border: 2px solid #000000;
+            margin-bottom: 8px;
+        }
+
+        .intent-detail-label {
+            font-size: 10px;
+            color: #666666;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .intent-detail-value {
+            font-size: 12px;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .intent-detail-value.highlight {
+            color: #000000;
+            font-weight: 700;
+        }
+
+        .intent-detail-value.warning {
+            color: #666666;
+        }
+
+        .intent-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .intent-btn {
+            flex: 1;
+            padding: 14px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .intent-btn.cancel {
+            background: transparent;
+            border: 2px solid #000000;
+            color: #000000;
+        }
+
+        .intent-btn.cancel:hover {
+            background: #f0f0f0;
+        }
+
+        .intent-btn.confirm {
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+        }
+
+        .intent-btn.confirm:hover {
+            background: #333333;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            position: relative;
+            /* Added for overlay positioning */
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Asset Card HUD */
+        .asset-card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            padding: 16px;
+            margin-bottom: 12px;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .asset-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #000000;
+        }
+
+        .asset-card:hover {
+            background: #f8f8f8;
+            transform: translateX(4px);
+        }
+
+        .asset-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .asset-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .asset-icon {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            border: 2px solid #000000;
+            position: relative;
+            background: #f8f8f8;
+        }
+
+        .asset-icon::before,
+        .asset-icon::after {
+            display: none;
+        }
+
+        .asset-icon.eth,
+        .asset-icon.sol,
+        .asset-icon.btc,
+        .asset-icon.usdc {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .asset-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .asset-chain {
+            font-size: 10px;
+            color: #666666;
+        }
+
+        .asset-right {
+            text-align: right;
+        }
+
+        .asset-amount {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .asset-usd {
+            font-size: 10px;
+            color: #666666;
+        }
+
+        /* Form HUD */
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: #666666;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .field-label::before {
+            content: '>';
+            color: #000000;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Mono', monospace;
+            font-size: 14px;
+        }
+
+        .field-input:focus {
+            outline: none;
+            background: #f8f8f8;
+        }
+
+        .field-input::placeholder {
+            color: #999999;
+        }
+
+        .field-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .field-row .field-input {
+            flex: 1;
+        }
+
+        .arrow {
+            color: #000000;
+            font-size: 18px;
+        }
+
+        .info-panel {
+            background: #f8f8f8;
+            border: 2px solid #000000;
+            border-left: 4px solid #000000;
+            padding: 12px 14px;
+            font-size: 11px;
+            color: #000000;
+            margin-top: 16px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: #000000;
+            border: 3px solid #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 20px;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .btn::before,
+        .btn::after {
+            display: none;
+        }
+
+        .btn:hover {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        /* Swap */
+        .swap-divider {
+            display: flex;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-size: 20px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .swap-btn::before {
+            display: none;
+        }
+
+        .swap-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        /* History */
+        .tx-card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tx-type {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .tx-detail {
+            font-size: 10px;
+            color: #666666;
+        }
+
+        .tx-amount {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: right;
+            color: #000000;
+        }
+
+        .tx-amount.pos {
+            color: #000000;
+        }
+
+        .tx-amount.neg {
+            color: #666666;
+        }
+
+        .tx-status {
+            font-size: 9px;
+            color: #000000;
+            margin-top: 4px;
+            text-align: right;
+            font-weight: 700;
+        }
+
+        /* Profile Page */
+        .profile-header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 2px solid #000000;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 0;
+            border: 3px solid #000000;
+            margin: 0 auto 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 6px 6px 0 #000000;
+        }
+
+        .profile-avatar::before,
+        .profile-avatar::after {
+            display: none;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #000000;
+        }
+
+        .profile-address {
+            font-size: 13px;
+            color: #000000;
+            padding: 6px 16px;
+            border: 2px solid #000000;
+            display: inline-block;
+            margin-bottom: 16px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 20px;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border: 2px solid #000000;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #000000;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            letter-spacing: 1px;
+            color: #666666;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Friend Profile Modal */
+        .friend-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.98);
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .friend-modal.show {
+            display: block;
+        }
+
+        .friend-modal-content {
+            max-width: 460px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .friend-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .friend-back-btn {
+            background: transparent;
+            border: 2px solid #000000;
+            color: #000000;
+            padding: 10px 16px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .friend-back-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .friend-profile-card {
+            text-align: center;
+            padding: 30px 20px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .friend-profile-avatar {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #000000;
+            margin: 0 auto 16px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 4px 4px 0 #000000;
+        }
+
+        .friend-profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .friend-profile-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: #000000;
+        }
+
+        .friend-profile-addr {
+            font-size: 12px;
+            color: #666666;
+            margin-bottom: 16px;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .friend-send-btn {
+            padding: 14px 40px;
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        .friend-send-btn:hover {
+            background: #333333;
+        }
+
+        .friend-section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            color: #666666;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-left: 4px;
+            font-weight: 700;
+        }
+
+        /* Chat Room */
+        .friend-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .friend-action-btn {
+            flex: 1;
+            padding: 12px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .friend-action-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .friend-action-btn.primary {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .friend-action-btn.primary:hover {
+            background: #333333;
+        }
+
+        .chat-container {
+            border: 2px solid #000000;
+            background: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .chat-header {
+            padding: 12px 16px;
+            border-bottom: 2px solid #000000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f8f8;
+        }
+
+        .chat-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000000;
+        }
+
+        .chat-messages {
+            height: 250px;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .chat-msg {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-msg.sent {
+            align-items: flex-end;
+        }
+
+        .chat-msg.received {
+            align-items: flex-start;
+        }
+
+        .chat-msg-bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .chat-msg.sent .chat-msg-bubble {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .chat-msg.received .chat-msg-bubble {
+            background: #f0f0f0;
+            color: #000000;
+            border: 1px solid #e0e0e0;
+        }
+
+        .chat-msg-time {
+            font-size: 9px;
+            color: #999999;
+            margin-top: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 12px;
+            border-top: 2px solid #000000;
+            background: #f8f8f8;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #000000;
+            background: #ffffff;
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            color: #000000;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            background: #f8f8f8;
+        }
+
+        .chat-send-btn {
+            padding: 10px 20px;
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chat-send-btn:hover {
+            background: #333333;
+        }
+
+        .profile-info {
+            padding: 0 20px 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            margin-bottom: 8px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: #666666;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .info-value {
+            font-size: 11px;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .info-value.online {
+            color: #000000;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000;
+            border: 2px solid #000000;
+            color: #ffffff;
+            padding: 14px 28px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: none;
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            display: block;
+            animation: hud-in 0.3s;
+        }
+
+        @keyframes hud-in {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="hud-header">
+            <div class="logo">JUST_NOBODY</div>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <span>alice.near</span>
+            </div>
+        </div>
+
+        <div class="hud-balance">
+            <div class="hud-frame tl"></div>
+            <div class="hud-frame tr"></div>
+            <div class="hud-frame bl"></div>
+            <div class="hud-frame br"></div>
+            <div class="balance-with-profile">
+                <div class="mini-avatar">
+                    <img src="avatar.png" alt="Avatar">
+                </div>
+                <div class="balance-info">
+                    <div class="profile-username">ALICE_RUNNER</div>
+                    <div class="balance-value">$12,450</div>
+                    <div class="balance-meta">
+                        <div class="meta-item up">▲ +5.2%</div>
+                        <div class="meta-item">24H</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="hud-nav">
+            <button class="nav-btn active" onclick="showPage('assets')">VAULT</button>
+            <button class="nav-btn" onclick="showPage('feed')">STREAM</button>
+            <button class="nav-btn" onclick="showPage('contacts')">RUNNERS</button>
+            <button class="nav-btn" onclick="showPage('ai')">NEURAL</button>
+        </div>
+
+        <div id="assets" class="page active">
+            <div class="action-buttons">
+                <button class="action-btn send" onclick="showPage('send')">
+                    <span class="action-icon">↗</span>
+                    <span>SEND</span>
+                </button>
+                <button class="action-btn deposit">
+                    <span class="action-icon">↙</span>
+                    <span>DEPOSIT</span>
+                </button>
+            </div>
+            <div class="asset-card">
+                <div class="asset-row">
+                    <div class="asset-left">
+                        <div class="asset-icon eth">ETH</div>
+                        <div>
+                            <div class="asset-name">ETHEREUM</div>
+                            <div class="asset-chain">MAINNET</div>
+                        </div>
+                    </div>
+                    <div class="asset-right">
+                        <div class="asset-amount">2.500 ETH</div>
+                        <div class="asset-usd">$8,000</div>
+                    </div>
+                </div>
+            </div>
+            <div class="asset-card">
+                <div class="asset-row">
+                    <div class="asset-left">
+                        <div class="asset-icon sol">SOL</div>
+                        <div>
+                            <div class="asset-name">SOLANA</div>
+                            <div class="asset-chain">MAINNET</div>
+                        </div>
+                    </div>
+                    <div class="asset-right">
+                        <div class="asset-amount">50.000 SOL</div>
+                        <div class="asset-usd">$2,500</div>
+                    </div>
+                </div>
+            </div>
+            <div class="asset-card">
+                <div class="asset-row">
+                    <div class="asset-left">
+                        <div class="asset-icon btc">BTC</div>
+                        <div>
+                            <div class="asset-name">BITCOIN</div>
+                            <div class="asset-chain">MAINNET</div>
+                        </div>
+                    </div>
+                    <div class="asset-right">
+                        <div class="asset-amount">0.050 BTC</div>
+                        <div class="asset-usd">$2,100</div>
+                    </div>
+                </div>
+            </div>
+            <div class="asset-card">
+                <div class="asset-row">
+                    <div class="asset-left">
+                        <div class="asset-icon usdc">USDC</div>
+                        <div>
+                            <div class="asset-name">USD_COIN</div>
+                            <div class="asset-chain">ETHEREUM</div>
+                        </div>
+                    </div>
+                    <div class="asset-right">
+                        <div class="asset-amount">5,000 USDC</div>
+                        <div class="asset-usd">$5,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="feed" class="page">
+            <div class="stream-compose">
+                <div class="stream-compose-header">
+                    <div class="stream-compose-avatar">
+                        <img src="avatar.png" alt="You">
+                    </div>
+                    <div class="stream-compose-label">> BROADCAST_MESSAGE</div>
+                </div>
+                <div class="composer-helpers">
+                    <button class="helper-btn" onclick="insertComposerTemplate('intent')">+ INTENT</button>
+                    <button class="helper-btn" onclick="insertComposerTemplate('ai')">+ AI_CALL</button>
+                    <button class="helper-btn" onclick="insertComposerTemplate('image')">+ IMAGE</button>
+                </div>
+                <textarea class="stream-compose-input" id="streamInput"
+                    placeholder="What's happening in the metaverse..." oninput="updateStreamPreview()"></textarea>
+                <div id="streamPreview" class="feed-content"
+                    style="display:none; padding: 10px; background: #fafafa; border-bottom: 2px solid #000; margin-bottom: 10px;">
+                </div>
+                <div class="stream-compose-actions">
+                    <div class="stream-attach-btns">
+                        <button class="stream-attach-btn" title="Attach Token">💰</button>
+                        <button class="stream-attach-btn" title="Attach NFT">🖼️</button>
+                        <button class="stream-attach-btn" title="Attach TX">📜</button>
+                    </div>
+                    <button class="stream-broadcast-btn" onclick="broadcastStream()">BROADCAST</button>
+                </div>
+            </div>
+
+            <div id="streamFeed">
+                <!-- Runner Posts -->
+                <div class="feed-item runner">
+                    <div class="runner-header">
+                        <div class="runner-avatar"><img src="avatar_bob.png" alt="Bob"></div>
+                        <div class="runner-info">
+                            <div class="runner-name">BOB_RUNNER</div>
+                            <div class="runner-time">5 MIN AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">Just won <code>200 USDC</code> in the metaverse poker tournament! 🎮🔥
+                    </div>
+                </div>
+
+                <div class="feed-item runner">
+                    <div class="runner-header">
+                        <div class="runner-avatar"><img src="avatar_frank.png" alt="Frank"></div>
+                        <div class="runner-info">
+                            <div class="runner-name">FRANK_WHALE</div>
+                            <div class="runner-time">15 MIN AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">Moved <code>100 ETH</code> to cold storage. Security first, runners! 🐋🔒
+                    </div>
+                </div>
+
+                <div class="feed-item ai">
+                    <div class="feed-header">
+                        <div class="feed-icon">🤖</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">AI_RECOMMENDATION</div>
+                            <div class="feed-time">2 MIN AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        Based on your portfolio, consider swapping <code>0.5 ETH</code> to <code>USDC</code> to balance
+                        your
+                        holdings. ETH is currently up 5.2% today.
+                    </div>
+                    <div class="feed-action">
+                        <button class="feed-btn primary"
+                            onclick="showIntent('swap', {from: 'alice.near', to: 'USDC Pool', amount: '0.5 ETH', receive: '1,750 USDC', fee: '~$0.50'})">SWAP_NOW</button>
+                        <button class="feed-btn">DISMISS</button>
+                    </div>
+                </div>
+
+                <div class="feed-item alert">
+                    <div class="feed-header">
+                        <div class="feed-icon">⚠️</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">PRICE_ALERT</div>
+                            <div class="feed-time">15 MIN AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        <code>SOL</code> dropped 3.2% in the last hour. Your position is now worth <code>$2,420</code>.
+                        Consider setting a stop-loss.
+                    </div>
+                    <div class="feed-action">
+                        <button class="feed-btn">SET_ALERT</button>
+                    </div>
+                </div>
+
+                <div class="feed-item runner">
+                    <div class="runner-header">
+                        <div class="runner-avatar"><img src="avatar_charlie.png" alt="Charlie"></div>
+                        <div class="runner-info">
+                            <div class="runner-name">CHARLIE_DEV</div>
+                            <div class="runner-time">25 MIN AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">Just deployed my new DeFi contract on <code>Base</code>. Audit in
+                        progress! 🚀💻</div>
+                </div>
+
+                <div class="feed-item social">
+                    <div class="feed-header">
+                        <div class="feed-icon">👥</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">FRIEND_ACTIVITY</div>
+                            <div class="feed-time">1 HR AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        <code>BOB_RUNNER</code> sent you <code>50 USDC</code> on Solana. Transaction confirmed.
+                    </div>
+                    <div class="feed-action">
+                        <button class="feed-btn primary"
+                            onclick="showIntent('send', {from: 'alice.near', to: 'bob.near', amount: '50 USDC', receive: '--', fee: '~$0.25'})">SEND_BACK</button>
+                        <button class="feed-btn">VIEW_TX</button>
+                    </div>
+                </div>
+
+                <div class="feed-item insight">
+                    <div class="feed-header">
+                        <div class="feed-icon">📊</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">MARKET_INSIGHT</div>
+                            <div class="feed-time">3 HR AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        Your portfolio is performing 12% better than the market average this week. Top gainer:
+                        <code>ETH +5.2%</code>
+                    </div>
+                </div>
+
+                <div class="feed-item social">
+                    <div class="feed-header">
+                        <div class="feed-icon">🔔</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">FRIEND_JOINED</div>
+                            <div class="feed-time">5 HR AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">
+                        <code>DIANA_HODL</code> is now on JUST_NOBODY! Add them to send tokens instantly.
+                    </div>
+                    <div class="feed-action">
+                        <button class="feed-btn primary">ADD_FRIEND</button>
+                    </div>
+                </div>
+
+                <div class="feed-item runner">
+                    <div class="runner-header">
+                        <div class="runner-avatar"><img src="avatar_diana.png" alt="Diana"></div>
+                        <div class="runner-info">
+                            <div class="runner-name">DIANA_HODL</div>
+                            <div class="runner-time">6 HR AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">Diamond hands since 2021! Still holding my <code>ETH</code> bag. Who's
+                        with me? 💎🙌</div>
+                </div>
+
+                <div class="feed-item runner">
+                    <div class="runner-header">
+                        <div class="runner-avatar"><img src="avatar_echo.png" alt="Echo"></div>
+                        <div class="runner-info">
+                            <div class="runner-name">ECHO_TRADER</div>
+                            <div class="runner-time">8 HR AGO</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">Closed my <code>BTC</code> long with <code>+$1,200</code> profit. The
+                        charts never lie! ⚡📈</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="send" class="page">
+            <div class="field">
+                <div class="field-label">ORIGIN</div><input class="field-input" value="alice.near" readonly
+                    style="opacity:0.5">
+            </div>
+            <div class="field">
+                <div class="field-label">TARGET</div><input class="field-input" id="to" placeholder="ENTER_ADDRESS">
+            </div>
+            <div class="field">
+                <div class="field-label">ASSET</div><select class="field-input">
+                    <option>USDC // 5,000</option>
+                    <option>ETH // 2.5</option>
+                    <option>SOL // 50</option>
+                </select>
+            </div>
+            <div class="field">
+                <div class="field-label">AMOUNT</div><input class="field-input" id="amt" type="number"
+                    placeholder="0.00">
+            </div>
+            <div class="field">
+                <div class="field-label">ROUTE</div>
+                <div class="field-row"><select class="field-input">
+                        <option>ETHEREUM</option>
+                        <option>SOLANA</option>
+                    </select><span class="arrow">⟶</span><select class="field-input">
+                        <option>SOLANA</option>
+                        <option>ETHEREUM</option>
+                    </select></div>
+            </div>
+            <div class="info-panel">> GAS_FEE: ~$0.50 // PAID_IN_NEAR</div>
+            <button class="btn" onclick="doSend()">EXECUTE</button>
+        </div>
+
+        <div id="swap" class="page">
+            <div class="field">
+                <div class="field-label">INPUT</div>
+                <div class="field-row"><select class="field-input" style="flex:1">
+                        <option>ETH</option>
+                        <option>SOL</option>
+                    </select><input class="field-input" placeholder="0.00" style="flex:2"></div>
+            </div>
+            <div class="field">
+                <div class="field-label">SOURCE_CHAIN</div><select class="field-input">
+                    <option>ETHEREUM</option>
+                    <option>SOLANA</option>
+                </select>
+            </div>
+            <div class="swap-divider"><button class="swap-btn">⇅</button></div>
+            <div class="field">
+                <div class="field-label">OUTPUT</div>
+                <div class="field-row"><select class="field-input" style="flex:1">
+                        <option>USDC</option>
+                        <option>ETH</option>
+                    </select><input class="field-input" value="~3,500" readonly style="flex:2;opacity:0.5"></div>
+            </div>
+            <div class="field">
+                <div class="field-label">TARGET_CHAIN</div><select class="field-input">
+                    <option>SOLANA</option>
+                    <option>ETHEREUM</option>
+                </select>
+            </div>
+            <div class="info-panel">> RATE: 1 ETH = 3,500 USDC</div>
+            <button class="btn" onclick="doSwap()">EXECUTE</button>
+        </div>
+
+        <div id="contacts" class="page">
+            <div class="contact-card" onclick="showFriendProfile('bob', 'BOB_RUNNER', 'bob.near', 'avatar_bob.png')">
+                <div class="contact-avatar"><img src="avatar_bob.png" alt="Bob"></div>
+                <div class="contact-info">
+                    <div class="contact-name">BOB_RUNNER</div>
+                    <div class="contact-addr">bob.near</div>
+                </div>
+                <button class="contact-action"
+                    onclick="event.stopPropagation(); sendToContact('bob.near')">SEND</button>
+            </div>
+            <div class="contact-card"
+                onclick="showFriendProfile('charlie', 'CHARLIE_DEV', 'charlie.near', 'avatar_charlie.png')">
+                <div class="contact-avatar"><img src="avatar_charlie.png" alt="Charlie"></div>
+                <div class="contact-info">
+                    <div class="contact-name">CHARLIE_DEV</div>
+                    <div class="contact-addr">charlie.near</div>
+                </div>
+                <button class="contact-action"
+                    onclick="event.stopPropagation(); sendToContact('charlie.near')">SEND</button>
+            </div>
+            <div class="contact-card"
+                onclick="showFriendProfile('diana', 'DIANA_HODL', 'diana.near', 'avatar_diana.png')">
+                <div class="contact-avatar"><img src="avatar_diana.png" alt="Diana"></div>
+                <div class="contact-info">
+                    <div class="contact-name">DIANA_HODL</div>
+                    <div class="contact-addr">diana.near</div>
+                </div>
+                <button class="contact-action"
+                    onclick="event.stopPropagation(); sendToContact('diana.near')">SEND</button>
+            </div>
+            <div class="contact-card"
+                onclick="showFriendProfile('echo', 'ECHO_TRADER', 'echo.near', 'avatar_echo.png')">
+                <div class="contact-avatar"><img src="avatar_echo.png" alt="Echo"></div>
+                <div class="contact-info">
+                    <div class="contact-name">ECHO_TRADER</div>
+                    <div class="contact-addr">echo.near</div>
+                </div>
+                <button class="contact-action"
+                    onclick="event.stopPropagation(); sendToContact('echo.near')">SEND</button>
+            </div>
+            <div class="contact-card"
+                onclick="showFriendProfile('frank', 'FRANK_WHALE', 'frank.near', 'avatar_frank.png')">
+                <div class="contact-avatar"><img src="avatar_frank.png" alt="Frank"></div>
+                <div class="contact-info">
+                    <div class="contact-name">FRANK_WHALE</div>
+                    <div class="contact-addr">frank.near</div>
+                </div>
+                <button class="contact-action"
+                    onclick="event.stopPropagation(); sendToContact('frank.near')">SEND</button>
+            </div>
+            <button class="add-contact-btn">+ ADD_NEW_CONTACT</button>
+        </div>
+
+        <div id="log" class="page">
+            <div class="tx-card">
+                <div>
+                    <div class="tx-type">TX_SEND</div>
+                    <div class="tx-detail">TO: bob.near</div>
+                </div>
+                <div>
+                    <div class="tx-amount neg">-100 USDC</div>
+                    <div class="tx-status">CONFIRMED</div>
+                </div>
+            </div>
+            <div class="tx-card">
+                <div>
+                    <div class="tx-type">TX_SWAP</div>
+                    <div class="tx-detail">ETH → USDC</div>
+                </div>
+                <div>
+                    <div class="tx-amount pos">+3,500 USDC</div>
+                    <div class="tx-status">CONFIRMED</div>
+                </div>
+            </div>
+            <div class="tx-card">
+                <div>
+                    <div class="tx-type">TX_RECEIVE</div>
+                    <div class="tx-detail">FROM: 0x742d...</div>
+                </div>
+                <div>
+                    <div class="tx-amount pos">+2.5 ETH</div>
+                    <div class="tx-status">CONFIRMED</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai" class="page">
+            <!-- AGENTS VIEW (Default) -->
+            <div class="info-panel" style="margin-top: 0; margin-bottom: 20px;">
+                > ACTIVE_AGENTS: 2<br>Autonomous agents managing your operations.
+            </div>
+
+            <!-- Agent List -->
+            <div id="agentList">
+                <!-- SnipeBot -->
+                <div class="agent-list-item" style="cursor: pointer; display: block;"
+                    onclick="toggleAgentCard('SnipeBot_Alpha')">
+                    <div class="agent-info" style="margin-bottom: 0;">
+                        <div class="agent-status-dot active"></div>
+                        <div>
+                            <div class="agent-name-display">SnipeBot_Alpha</div>
+                            <div class="agent-role-display">High-frequency trading</div>
+                        </div>
+                    </div>
+
+                    <!-- Expanded Card -->
+                    <div id="card-SnipeBot_Alpha" class="agent-card-body" style="display: none;"
+                        onclick="event.stopPropagation()">
+                        <div class="agent-cmd-entry">
+                            <input type="text" class="field-input agent-cmd-input" id="cmd-SnipeBot_Alpha"
+                                placeholder="Enter command..." style="margin-bottom: 8px;">
+                            <button class="btn" style="padding: 8px;"
+                                onclick="executeAgentCommand('SnipeBot_Alpha')">EXECUTE</button>
+                        </div>
+                        <div class="agent-cmd-log" id="log-SnipeBot_Alpha">> AGENT_READY. Waiting for commands.</div>
+                    </div>
+                </div>
+
+                <!-- Portfolio Manager -->
+                <div class="agent-list-item" style="cursor: pointer; display: block;"
+                    onclick="toggleAgentCard('Portfolio_Manager')">
+                    <div class="agent-info" style="margin-bottom: 0;">
+                        <div class="agent-status-dot"></div>
+                        <div>
+                            <div class="agent-name-display">Portfolio_Manager</div>
+                            <div class="agent-role-display">Rebalancing & monitoring</div>
+                        </div>
+                    </div>
+
+                    <!-- Expanded Card -->
+                    <div id="card-Portfolio_Manager" class="agent-card-body" style="display: none;"
+                        onclick="event.stopPropagation()">
+                        <div class="agent-cmd-entry">
+                            <input type="text" class="field-input agent-cmd-input" id="cmd-Portfolio_Manager"
+                                placeholder="Enter command..." style="margin-bottom: 8px;">
+                            <button class="btn" style="padding: 8px;"
+                                onclick="executeAgentCommand('Portfolio_Manager')">EXECUTE</button>
+                        </div>
+                        <div class="agent-cmd-log" id="log-Portfolio_Manager">> AGENT_PAUSED. Resume to execute
+                            commands.</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="new-agent-btn" onclick="toggleAgentForm()">+ NEW_AGENT</button>
+
+            <!-- Creation Form -->
+            <div id="agentForm" style="display: none; border-top: 2px solid #000000; padding-top: 20px;">
+                <div class="friend-section-title" style="margin-bottom: 16px;">> CONFIGURE_AGENT</div>
+                <div class="agent-form-group">
+                    <label class="agent-label">AGENT_NAME</label>
+                    <input type="text" class="agent-input" id="agentName" placeholder="e.g. SnipeBot_X1">
+                </div>
+                <div class="agent-form-group">
+                    <label class="agent-label">ROLE / PERSONA</label>
+                    <textarea class="agent-textarea" id="agentRole"
+                        placeholder="Define the agent's behavior and personality..."></textarea>
+                </div>
+                <div class="agent-form-group">
+                    <label class="agent-label">CAPABILITIES</label>
+                    <div class="agent-checkbox-group">
+                        <label class="agent-checkbox-label"><input type="checkbox" class="agent-checkbox" checked>
+                            Wallet View</label>
+                        <label class="agent-checkbox-label"><input type="checkbox" class="agent-checkbox"> Execute
+                            Swaps</label>
+                        <label class="agent-checkbox-label"><input type="checkbox" class="agent-checkbox"> Social
+                            Feed</label>
+                        <label class="agent-checkbox-label"><input type="checkbox" class="agent-checkbox"> Market
+                            Analysis</label>
+                    </div>
+                </div>
+                <div class="agent-form-group">
+                    <label class="agent-label">CONNECT_MCP_SERVER (OPTIONAL)</label>
+                    <input type="text" class="agent-input" id="agentMcpUrl" placeholder="http://localhost:3000/sse"
+                        onchange="previewMcpTools()">
+                    <div id="mcpPreview"
+                        style="display: none; margin-top: 10px; padding: 10px; border: 1px dashed #000000; background: #f8f8f8;">
+                        <div class="agent-label">> FOUND_TOOLS:</div>
+                        <div id="mcpPreviewList" style="font-size: 11px; color: #666; line-height: 1.6;"></div>
+                    </div>
+                </div>
+                <button class="btn" onclick="deployAgent()">DEPLOY_AGENT</button>
+                <button class="btn" style="background: transparent; color: #000000; margin-top: 10px;"
+                    onclick="toggleAgentForm()">CANCEL</button>
+            </div>
+
+            <!-- Agent Chat Overlay -->
+
+
+        </div>
+    </div>
+
+    <div id="profile" class="page">
+        <div class="profile-header">
+            <div class="hud-frame tr"></div>
+            <div class="profile-avatar">
+                <img src="avatar.png" alt="Avatar">
+            </div>
+            <div class="profile-name">ALICE_RUNNER</div>
+            <div class="profile-address">alice.near</div>
+        </div>
+        <div class="profile-stats">
+            <div class="stat-card">
+                <div class="stat-value">$12,450</div>
+                <div class="stat-label">BALANCE</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">47</div>
+                <div class="stat-label">TX_COUNT</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4</div>
+                <div class="stat-label">CHAINS</div>
+            </div>
+        </div>
+        <div class="profile-info">
+            <div class="info-row">
+                <div class="info-label">> STATUS</div>
+                <div class="info-value online">● ONLINE</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">> CREATED</div>
+                <div class="info-value">2024-01-15</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">> LAST_TX</div>
+                <div class="info-value">2 HOURS AGO</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">> SECURITY</div>
+                <div class="info-value">MPC_ENABLED</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">> ETH_ADDR</div>
+                <div class="info-value">0x742d...f44e</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">> SOL_ADDR</div>
+                <div class="info-value">7EcD...2BxD</div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Intent Confirmation Modal -->
+    <div class="intent-modal" id="intentModal">
+        <div class="intent-content">
+            <div class="intent-header">
+                <div class="intent-title">CONFIRM_INTENT</div>
+                <button class="intent-close" onclick="closeIntent()">×</button>
+            </div>
+            <div class="intent-body">
+                <div class="intent-type">
+                    <div class="intent-type-icon" id="intentIcon">🔄</div>
+                    <div class="intent-type-label" id="intentLabel">SWAP</div>
+                </div>
+                <div class="intent-detail">
+                    <div class="intent-detail-label">> FROM</div>
+                    <div class="intent-detail-value" id="intentFrom">alice.near</div>
+                </div>
+                <div class="intent-detail">
+                    <div class="intent-detail-label">> TO</div>
+                    <div class="intent-detail-value" id="intentTo">--</div>
+                </div>
+                <div class="intent-detail">
+                    <div class="intent-detail-label">> AMOUNT</div>
+                    <div class="intent-detail-value highlight" id="intentAmount">0.5 ETH</div>
+                </div>
+                <div class="intent-detail">
+                    <div class="intent-detail-label">> RECEIVE</div>
+                    <div class="intent-detail-value highlight" id="intentReceive">1,750 USDC</div>
+                </div>
+                <div class="intent-detail">
+                    <div class="intent-detail-label">> NETWORK_FEE</div>
+                    <div class="intent-detail-value warning" id="intentFee">~$0.50</div>
+                </div>
+                <div class="intent-actions">
+                    <button class="intent-btn cancel" onclick="closeIntent()">CANCEL</button>
+                    <button class="intent-btn confirm" onclick="confirmIntent()">CONFIRM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Friend Profile Modal -->
+    <div class="friend-modal" id="friendModal">
+        <div class="friend-modal-content">
+            <div class="friend-modal-header">
+                <button class="friend-back-btn" onclick="closeFriendProfile()">← BACK</button>
+            </div>
+            <div class="friend-profile-card">
+                <div class="friend-profile-avatar">
+                    <img id="friendAvatar" src="" alt="Friend">
+                </div>
+                <div class="friend-profile-name" id="friendName"></div>
+                <div class="friend-profile-addr" id="friendAddr"></div>
+                <div class="friend-actions">
+                    <button class="friend-action-btn primary" id="friendSendBtn">SEND</button>
+                    <button class="friend-action-btn" onclick="toggleChat()">CHAT</button>
+                </div>
+            </div>
+
+            <!-- Chat Room -->
+            <div class="chat-container" id="chatContainer" style="display: none;">
+                <div class="chat-header">
+                    <div class="chat-title">> CHAT_ROOM</div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <!-- Messages will be dynamically added -->
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type a message...">
+                    <button class="chat-send-btn" onclick="sendChatMessage()">SEND</button>
+                </div>
+            </div>
+
+            <div class="friend-section-title">> RECENT_ACTIVITY</div>
+            <div id="friendFeed">
+                <!-- Dynamic friend feed items -->
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Friend feed data
+        const friendFeeds = {
+            bob: [
+                { type: 'social', icon: '💸', title: 'SENT_YOU', time: '1 HR AGO', content: 'Sent you <code>50 USDC</code> on Solana' },
+                { type: 'insight', icon: '🎮', title: 'GAMING', time: '3 HR AGO', content: 'Won <code>200 USDC</code> in poker tournament' },
+                { type: 'social', icon: '🔄', title: 'SWAP', time: '1 DAY AGO', content: 'Swapped <code>1 ETH</code> → <code>3,500 USDC</code>' }
+            ],
+            charlie: [
+                { type: 'ai', icon: '🚀', title: 'DEPLOYED', time: '2 HR AGO', content: 'Deployed a new smart contract on <code>Base</code>' },
+                { type: 'social', icon: '💰', title: 'RECEIVED', time: '5 HR AGO', content: 'Received <code>500 USDC</code> from client.near' }
+            ],
+            diana: [
+                { type: 'insight', icon: '💎', title: 'HODLING', time: '30 MIN AGO', content: 'Portfolio up <code>+12%</code> this week' },
+                { type: 'social', icon: '🔒', title: 'STAKED', time: '2 DAY AGO', content: 'Staked <code>10 SOL</code> for 8% APY' }
+            ],
+            echo: [
+                { type: 'alert', icon: '⚡', title: 'TRADE', time: '15 MIN AGO', content: 'Executed limit order: bought <code>0.5 BTC</code>' },
+                { type: 'social', icon: '📈', title: 'PROFIT', time: '1 HR AGO', content: 'Closed position with <code>+$450</code> profit' }
+            ],
+            frank: [
+                { type: 'insight', icon: '🐋', title: 'WHALE_MOVE', time: '20 MIN AGO', content: 'Moved <code>100 ETH</code> to cold storage' },
+                { type: 'social', icon: '🎁', title: 'AIRDROP', time: '4 HR AGO', content: 'Claimed <code>5,000 TOKEN</code> airdrop' }
+            ]
+        };
+
+        // Chat data for each friend
+        const chatHistory = {
+            bob: [
+                { sent: false, text: 'Hey! Thanks for the 50 USDC 🙏', time: '2:30 PM' },
+                { sent: true, text: 'No problem! GG on the tournament', time: '2:32 PM' },
+                { sent: false, text: 'We should play again soon!', time: '2:35 PM' }
+            ],
+            charlie: [
+                { sent: true, text: 'How\'s the contract audit going?', time: '1:15 PM' },
+                { sent: false, text: 'Looking good! Should be done by EOD', time: '1:20 PM' }
+            ],
+            diana: [
+                { sent: false, text: 'Diamond hands forever! 💎', time: '11:00 AM' },
+                { sent: true, text: 'HODL gang! 🚀', time: '11:05 AM' }
+            ],
+            echo: [],
+            frank: [
+                { sent: false, text: 'Just moved my ETH to cold storage', time: '10:00 AM' },
+                { sent: true, text: 'Smart move! Security first', time: '10:15 AM' }
+            ]
+        };
+
+        let currentChatFriend = null;
+
+        function showFriendProfile(id, name, addr, avatar) {
+            currentChatFriend = id;
+            document.getElementById('friendAvatar').src = avatar;
+            document.getElementById('friendName').textContent = name;
+            document.getElementById('friendAddr').textContent = addr;
+            document.getElementById('friendSendBtn').onclick = () => { closeFriendProfile(); sendToContact(addr); };
+
+            // Reset chat visibility
+            document.getElementById('chatContainer').style.display = 'none';
+            loadChat(id);
+
+            // Generate feed
+            const feedContainer = document.getElementById('friendFeed');
+            const feeds = friendFeeds[id] || [];
+            feedContainer.innerHTML = feeds.map(f => `
+                <div class="feed-item ${f.type}">
+                    <div class="feed-header">
+                        <div class="feed-icon">${f.icon}</div>
+                        <div class="feed-meta">
+                            <div class="feed-type">${f.title}</div>
+                            <div class="feed-time">${f.time}</div>
+                        </div>
+                    </div>
+                    <div class="feed-content">${f.content}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('friendModal').classList.add('show');
+        }
+
+        function loadChat(id) {
+            const messages = chatHistory[id] || [];
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = messages.map(m => `
+                <div class="chat-msg ${m.sent ? 'sent' : 'received'}">
+                    <div class="chat-msg-bubble">${m.text}</div>
+                    <div class="chat-msg-time">${m.time}</div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function toggleChat() {
+            const chat = document.getElementById('chatContainer');
+            chat.style.display = chat.style.display === 'none' ? 'block' : 'none';
+            if (chat.style.display === 'block') {
+                document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+            }
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            if (!input.value.trim()) return;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+            // Add to chat history
+            if (!chatHistory[currentChatFriend]) chatHistory[currentChatFriend] = [];
+            chatHistory[currentChatFriend].push({ sent: true, text: input.value, time: time });
+
+            // Reload chat
+            loadChat(currentChatFriend);
+            input.value = '';
+
+            toast('MESSAGE_SENT');
+        }
+
+        function closeFriendProfile() {
+            document.getElementById('friendModal').classList.remove('show');
+            document.getElementById('chatContainer').style.display = 'none';
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            event.target.classList.add('active');
+        }
+        function toast(m) { const t = document.getElementById('toast'); t.textContent = '> ' + m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+        function doSend() { if (!document.getElementById('to').value || !document.getElementById('amt').value) { toast('ERROR: MISSING_PARAMS'); return; } toast('EXECUTING_TRANSFER...'); }
+        function doSwap() { toast('SWAP_INITIATED'); }
+        function insertComposerTemplate(type) {
+            const input = document.getElementById('streamInput');
+            let template = '';
+
+            switch (type) {
+                case 'intent':
+                    template = '\n~intent[AgentName](BUTTON_LABEL, Prompt text...)';
+                    break;
+                case 'ai':
+                    template = '\n~ai[AgentName](Prompt text...)';
+                    break;
+                case 'image':
+                    template = '\n~ai-image[ImageGen](Image description...)';
+                    break;
+            }
+
+            input.value += template;
+            input.focus();
+            updateStreamPreview();
+        }
+
+        function updateStreamPreview() {
+            const input = document.getElementById('streamInput');
+            const preview = document.getElementById('streamPreview');
+            if (input.value.trim()) {
+                preview.style.display = 'block';
+                preview.innerHTML = parseAiMarkdown(input.value);
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        function broadcastStream() {
+            const input = document.getElementById('streamInput');
+            if (!input.value.trim()) { toast('ERROR: EMPTY_MESSAGE'); return; }
+
+            const content = parseAiMarkdown(input.value);
+
+            const post = document.createElement('div');
+            post.className = 'feed-item social';
+            post.innerHTML = `
+                <div class="feed-header">
+                    <div class="feed-icon">📡</div>
+                    <div class="feed-meta">
+                        <div class="feed-type">YOUR_BROADCAST</div>
+                        <div class="feed-time">JUST NOW</div>
+                    </div>
+                </div>
+                <div class="feed-content">${content}</div>
+            `;
+            document.getElementById('streamFeed').insertBefore(post, document.getElementById('streamFeed').firstChild);
+            input.value = '';
+            document.getElementById('streamPreview').style.display = 'none';
+            toast('BROADCAST_SENT');
+        }
+
+        function parseAiMarkdown(text) {
+            if (!text) return '';
+            let html = text
+                .replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/:::(.*?):::/gs, '<div class="ai-block-hidden" title="Hidden Block">$1</div>')
+                .replace(/@define\[(.*?)\]\((.*?)\)/g, '<span class="ai-var-def">@define[$1]</span>')
+                .replace(/@mcp\[(.*?)\]\((.*?)\)/g, '<span class="ai-mcp-link">🔌 $1</span>')
+                .replace(/~ai\[(.*?)\]\((.*?)\)/g, '<div class="ai-call-box"><div class="ai-call-header">🤖 $1</div><div class="ai-call-prompt">$2</div></div>')
+                .replace(/~intent\[(.*?)\]\((.+?),(.*?)\)/g, '<button class="ai-intent-btn" onclick="executeAgentCommand(\'$1\')">$2</button>')
+                .replace(/~ai-image\[(.*?)\]\((.*?)\)/g, '<div class="ai-image-gen">🎨 Generating Image: $2...</div>')
+                .replace(/~define\[(.*?)\]\((.*?)\)/g, '<div class="ai-input-group"><label>$2</label><input type="text" class="field-input" placeholder="$2"></div>');
+
+            return html;
+        }
+
+        function sendToContact(addr) { document.getElementById('to').value = addr; showPage('send'); document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active')); toast('Sending to: ' + addr); }
+
+        // Intent confirmation
+        function showIntent(type, data) {
+            const icons = { swap: '🔄', send: '↗️', receive: '↙️' };
+            document.getElementById('intentIcon').textContent = icons[type] || '📋';
+            document.getElementById('intentLabel').textContent = type.toUpperCase();
+            document.getElementById('intentFrom').textContent = data.from || 'alice.near';
+            document.getElementById('intentTo').textContent = data.to || '--';
+            document.getElementById('intentAmount').textContent = data.amount || '--';
+            document.getElementById('intentReceive').textContent = data.receive || '--';
+            document.getElementById('intentFee').textContent = data.fee || '~$0.50';
+            document.getElementById('intentModal').classList.add('show');
+        }
+
+        function closeIntent() {
+            document.getElementById('intentModal').classList.remove('show');
+        }
+
+        function confirmIntent() {
+            closeIntent();
+            toast('INTENT_SUBMITTED: Processing...');
+            setTimeout(() => toast('INTENT_CONFIRMED ✓'), 1500);
+        }
+
+
+        document.getElementById('chatInput')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendChatMessage(); });
+
+
+
+        // Agent Deployment
+        function deployAgent() {
+            const name = document.getElementById('agentName').value.trim();
+            const role = document.getElementById('agentRole').value.trim();
+            const mcp = document.getElementById('agentMcpUrl').value.trim();
+
+            if (!name) {
+                toast('ERROR: NAME_REQUIRED');
+                return;
+            }
+            toast(`DEPLOYING_AGENT: ${name}...`);
+
+            setTimeout(() => {
+                const agentList = document.getElementById('agentList');
+                // Clean ID for DOM usage
+                const agentId = name.replace(/\s+/g, '_');
+
+                const newAgentDiv = document.createElement('div');
+                newAgentDiv.className = 'agent-list-item';
+                newAgentDiv.style.cursor = 'pointer';
+                newAgentDiv.style.display = 'block';
+                newAgentDiv.setAttribute('onclick', `toggleAgentCard('${agentId}')`);
+
+                newAgentDiv.innerHTML = `
+                    <div class="agent-info" style="margin-bottom: 0;">
+                        <div class="agent-status-dot active"></div>
+                        <div>
+                            <div class="agent-name-display">${name}</div>
+                            <div class="agent-role-display">${role || 'Custom Agent'}</div>
+                        </div>
+                    </div>
+                    <!-- Expanded Card -->
+                    <div id="card-${agentId}" class="agent-card-body" style="display: none;" onclick="event.stopPropagation()">
+                        <div class="agent-cmd-entry">
+                            <input type="text" class="field-input agent-cmd-input" id="cmd-${agentId}" placeholder="Enter command..." style="margin-bottom: 8px;">
+                            <button class="btn" style="padding: 8px;" onclick="executeAgentCommand('${agentId}')">EXECUTE</button>
+                        </div>
+                        <div class="agent-cmd-log" id="log-${agentId}">> AGENT_DEPLOYED. System online.</div>
+                    </div>
+                `;
+                agentList.insertBefore(newAgentDiv, agentList.firstChild);
+
+                // Initial logs
+                const log = document.getElementById(`log-${agentId}`);
+                if (mcp) {
+                    log.innerHTML += `\n> CONNECTED_TO_MCP: ${mcp}\n> DISCOVERED_TOOLS: [get_token_price, analyze_contract, search_web]\n> Ready.`;
+                }
+
+                toast('AGENT_DEPLOYED_SUCCESSFULLY ✓');
+                document.getElementById('agentName').value = '';
+                document.getElementById('agentRole').value = '';
+                document.getElementById('agentMcpUrl').value = '';
+                toggleAgentForm();
+
+                // Auto expand
+                setTimeout(() => toggleAgentCard(agentId), 300);
+
+            }, 1500);
+        }
+
+        function previewMcpTools() {
+            const url = document.getElementById('agentMcpUrl').value;
+            const preview = document.getElementById('mcpPreview');
+            const list = document.getElementById('mcpPreviewList');
+
+            if (!url) {
+                preview.style.display = 'none';
+                return;
+            }
+
+            // Mock fetching tools
+            preview.style.display = 'block';
+            list.innerHTML = 'Scanning...';
+
+            setTimeout(() => {
+                list.innerHTML = `
+                    • get_token_price<br>
+                    • analyze_contract<br>
+                    • search_web
+                `;
+            }, 800);
+        }
+
+        function toggleAgentForm() {
+            const form = document.getElementById('agentForm');
+            const list = document.getElementById('agentList');
+            const btn = document.querySelector('.new-agent-btn');
+
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                list.style.display = 'none';
+                btn.style.display = 'none';
+            } else {
+                form.style.display = 'none';
+                list.style.display = 'block';
+                btn.style.display = 'block';
+            }
+        }
+
+        // Agent Command Interface
+        function toggleAgentCard(agentId) {
+            const card = document.getElementById(`card-${agentId}`);
+            if (card.style.display === 'none') {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        function executeAgentCommand(agentId) {
+            const input = document.getElementById(`cmd-${agentId}`);
+            const log = document.getElementById(`log-${agentId}`);
+            const command = input.value.trim();
+
+            if (!command) return;
+
+            // Clear input
+            input.value = '';
+
+            // Append command to log
+            log.innerHTML += `\n> USER: ${command}`;
+            log.innerHTML += `\n> PROCESSING...`;
+            log.scrollTop = log.scrollHeight;
+
+            // Mock execution
+            setTimeout(() => {
+                log.innerHTML = log.innerHTML.replace('> PROCESSING...', '');
+
+                let result = '';
+                if (command.toLowerCase().includes('status')) {
+                    result = '> STATUS: OPERATIONAL. Uptime: 48h. Latency: 24ms.';
+                } else if (command.toLowerCase().includes('analyze')) {
+                    result = '> ANALYZING_MARKET_DATA... [DONE]\n> ETH Trend: BULLISH (MA_cross detected).\n> Suggested Action: ACCUMULATE.';
+                } else if (command.toLowerCase().includes('pause')) {
+                    result = '> OPERATIONS_PAUSED. Standing by.';
+                } else {
+                    result = `> EXECUTED: Command "${command}" processed.\n> Output returned 0 errors.`;
+                }
+
+                log.innerHTML += result;
+                log.scrollTop = log.scrollHeight;
+            }, 1000);
+        }
+
+        // Allow Enter key to execute
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.classList.contains('agent-cmd-input')) {
+                // Find agentId from input ID
+                const agentId = e.target.id.replace('cmd-', '');
+                executeAgentCommand(agentId);
+            }
+        });
+
+
+
+
+    </script>
+</body>
+
+</html>
